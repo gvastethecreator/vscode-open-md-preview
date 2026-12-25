@@ -6,3 +6,6 @@ allowBuilds:
   "@playwright/browser-chromium": true
 minimumReleaseAgeExclude:
   - happy-dom@20.14.0
+overrides:
+  # No stable @vscode/vsce release allows the patched minimatch yet (GHSA-c859-jr93-m5j4).
+  "@vscode/vsce>minimatch": "^11.0.8"

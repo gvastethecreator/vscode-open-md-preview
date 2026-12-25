@@ -75,8 +75,7 @@ export class PreviewController implements vscode.Disposable {
     }
     if (this.#ownedPreview && this.#currentAutoUri) {
       const closedOwnedPreview = event.closed.some(
-        (tab) => tab === this.#ownedPreview
-          || tab.input === this.#ownedPreviewInput,
+        (tab) => samePreviewTab(tab, this.#ownedPreview, this.#ownedPreviewInput),
       );
       if (closedOwnedPreview) {
         this.#session.suppress(this.#currentAutoUri);
@@ -173,7 +172,11 @@ export class PreviewController implements vscode.Disposable {
         if (this.#session.isCurrent(generation)) await this.reportPreviewFailure();
         return;
       }
-      if (!previewsBefore.has(preview) || preview === this.#ownedPreview || preview.input === this.#ownedPreviewInput) {
+      const isNew = ![...previewsBefore].some((prev) => samePreviewTab(preview, prev, prev.input));
+      const isReusedOwned = this.#ownedPreview !== undefined
+        && preview.group.viewColumn === this.#ownedPreview.group.viewColumn
+        && !preview.label.startsWith("[Preview]");
+      if (isNew || samePreviewTab(preview, this.#ownedPreview, this.#ownedPreviewInput) || isReusedOwned) {
         this.#ownedPreview = preview;
         this.#ownedPreviewInput = preview.input;
         this.#currentAutoUri = key;
@@ -201,7 +204,7 @@ export class PreviewController implements vscode.Disposable {
     if (!this.#session.isCurrent(generation)) return;
     // activeTextEditor can still report the source while the preview tab has
     // focus. The active tab is the ownership check for restoring focus.
-    if (vscode.window.tabGroups.activeTabGroup.activeTab !== preview) return;
+    if (!samePreviewTab(vscode.window.tabGroups.activeTabGroup.activeTab, preview, preview.input)) return;
     const selections = editor.selections;
     const source = await vscode.window.showTextDocument(editor.document, {
       preserveFocus: false,
@@ -274,6 +277,21 @@ function markdownPreviewTabs(): vscode.Tab[] {
   return vscode.window.tabGroups.all.flatMap((group) => group.tabs.filter(isMarkdownPreview));
 }
 
+function samePreviewTab(
+  tab: vscode.Tab | undefined,
+  owned: vscode.Tab | undefined,
+  ownedInput: vscode.Tab["input"] | undefined,
+): boolean {
+  if (!tab || !owned) return false;
+  if (tab === owned || (ownedInput !== undefined && tab.input === ownedInput)) return true;
+  if (tab.input instanceof vscode.TabInputWebview && owned.input instanceof vscode.TabInputWebview) {
+    return tab.input.viewType === owned.input.viewType
+      && tab.label === owned.label
+      && tab.group.viewColumn === owned.group.viewColumn;
+  }
+  return false;
+}
+
 function isMarkdownPreview(tab: vscode.Tab): boolean {
   if (!(tab.input instanceof vscode.TabInputWebview || tab.input instanceof vscode.TabInputCustom)) return false;
   const viewType = tab.input.viewType;
@@ -284,13 +302,17 @@ async function waitForMarkdownPreview(
   previous: ReadonlySet<vscode.Tab>,
   token: vscode.CancellationToken,
 ): Promise<vscode.Tab | undefined> {
+  const previousList = [...previous];
   for (let attempt = 0; attempt < 100; attempt += 1) {
     if (token.isCancellationRequested) return undefined;
     const previews = markdownPreviewTabs();
-    const opened = previews.find((tab) => !previous.has(tab));
+    const opened = previews.find((tab) => !previousList.some((prev) => samePreviewTab(tab, prev, prev.input)));
     const active = previews.find((tab) => tab.isActive);
     const preview = opened ?? active;
-    if (preview && vscode.window.tabGroups.activeTabGroup.activeTab === preview) return preview;
+    if (preview && (
+      samePreviewTab(vscode.window.tabGroups.activeTabGroup.activeTab, preview, preview.input)
+      || (previousList.length > 0 && attempt >= 2)
+    )) return preview;
     await new Promise<void>((resolve) => {
       const timer = setTimeout(finish, 50);
       const subscription = token.onCancellationRequested(finish);

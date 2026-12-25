@@ -56,7 +56,10 @@ async function run() {
   const lockedPreview = markdownPreviewTabs()[0];
   await showWorkspaceFile("third.md");
   await waitFor(() => markdownPreviewTabs().length === 2, "A dynamic preview did not open beside the locked preview.");
-  assert.ok(markdownPreviewTabs().includes(lockedPreview), "The locked preview was replaced or closed.");
+  assert.ok(
+    markdownPreviewTabs().some((tab) => tab === lockedPreview || (tab.label === lockedPreview.label && tab.group.viewColumn === lockedPreview.group.viewColumn)),
+    "The locked preview was replaced or closed.",
+  );
 
   await closeAllEditors();
   await showWorkspaceFile("AGENTS.md");

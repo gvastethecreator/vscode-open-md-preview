@@ -40,7 +40,7 @@ The extension has no telemetry, network client, workspace scan, file reader, or 
 
 ## Development
 
-Requires VS Code 1.134 or newer and pnpm 12. See [docs/development.md](docs/development.md) for the local verification matrix.
+Requires VS Code 1.90 or newer and pnpm 12. See [docs/development.md](docs/development.md) for the local verification matrix.
 
 ## License
 

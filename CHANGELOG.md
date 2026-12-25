@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.3] - 2026-12-25
+
+- Lowered minimum VS Code compatibility (`engines.vscode` and `@types/vscode`) from `^1.134.0` to `^1.90.0` so open.md Preview installs on older VS Code releases and VS Code-based editors (Cursor, Windsurf, VSCodium).
+- Matched owned preview tabs by webview view type, label, and column in addition to object reference so manual-close suppression works reliably on VS Code 1.90+.
+
+## [0.1.2] - 2026-12-25
+
+- Changed Marketplace categories from `Other` to `Programming Languages` and `Visualization`, updated `SECURITY.md` with the GitHub security advisory link, and removed a local development path from `THIRD_PARTY_NOTICES.md`.
+- Patched vulnerable development dependencies (`@azure/msal-node`, `koa`, `minimatch`, `parse5`, `semver`, `ws`) and updated GitHub Actions workflows; packaged extension runtime code is unchanged.
+
 ## [0.1.1] - 2026-10-26
 
 - Refreshed README screenshots from the packaged extension running in stable VS Code.

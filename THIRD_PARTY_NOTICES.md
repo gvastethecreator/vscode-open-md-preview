@@ -4,7 +4,7 @@
 
 Selected reading geometry, hierarchy, spacing, table and code treatment, and accessible interaction patterns were adapted from `open.md` at commit `253311e2cd4dc2a612e5ebac8c35358f877214dc`.
 
-Source: `X:\open.md` during local development. Planned public source: `https://github.com/gvastethecreator/open.md`.
+Source: `https://github.com/gvastethecreator/open.md`.
 
 License: MIT
 
