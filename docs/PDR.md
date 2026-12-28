@@ -1,11 +1,11 @@
 # PDR — open.md Preview
 
 - Repo: `https://github.com/gvastethecreator/vscode-open-md-preview`
-- Remote: not created
+- Remote: public (`gvastethecreator/vscode-open-md-preview`)
 
 ## Status
 
-Version 0.1.0 contract · Priority P1 · Local release candidate
+0.1.3 on Marketplace and Open VSX · Priority P1
 
 ## Product summary
 
@@ -87,7 +87,7 @@ VS Code's Markdown preview security setting remains authoritative. The extension
 
 | Environment | Contract |
 | --- | --- |
-| VS Code desktop 1.134+ | Full automatic preview and reading layer. |
+| VS Code desktop 1.90+ | Full automatic preview and reading layer. |
 | Current desktop stable | Full support and Marketplace media source. |
 | VS Code web | Browser bundle and virtual workspace support. |
 | Virtual workspace | Full support through editor and tab APIs. |

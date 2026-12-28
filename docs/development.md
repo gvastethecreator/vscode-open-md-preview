@@ -18,7 +18,7 @@ Press F5 to run the extension against `test-workspace/`.
 | Command | Evidence |
 | --- | --- |
 | `pnpm run test:unit` | Eligibility, setting targets, suppression, request generations, progress, and idempotent preview controls |
-| `pnpm run test:integration` | Desktop Extension Host; set `VSCODE_TEST_VERSION=1.134.0` for the minimum version |
+| `pnpm run test:integration` | Desktop Extension Host; set `VSCODE_TEST_VERSION=1.90.0` for the minimum version |
 | `pnpm run test:web` | Browser extension host with a virtual workspace |
 | `pnpm run test:performance` | Bounded hot-path calculations and bundle sizes |
 | `pnpm run check:media` | Imagegen source, native alpha, deterministic icon derivatives, and runtime preview |

@@ -9,7 +9,7 @@ This repository is a local candidate. Building a VSIX does not authorize a remot
 ```powershell
 pnpm install --frozen-lockfile
 pnpm run quality
-$env:VSCODE_TEST_VERSION = "1.134.0"
+$env:VSCODE_TEST_VERSION = "1.90.0"
 pnpm run test:integration
 Remove-Item Env:VSCODE_TEST_VERSION
 pnpm run test:integration

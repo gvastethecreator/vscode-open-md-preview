@@ -2,8 +2,8 @@
 
 | Target | Expected behavior |
 | --- | --- |
-| VS Code 1.134.0 | Minimum desktop host; automatic preview, focus preservation, toggle, and reading layer |
-| VS Code 1.136.1 | Current stable validation and Marketplace capture |
+| VS Code 1.90.0 | Minimum desktop host; automatic preview, focus preservation, toggle, and reading layer |
+| VS Code 1.136.1 | Original validation and Marketplace capture |
 | VS Code Web | Browser bundle, virtual workspace, automatic preview, toggle, and controls |
 | Remote workspace | UI-first extension kind with workspace-host fallback |
 | Virtual workspace | Supported; no filesystem dependency |
