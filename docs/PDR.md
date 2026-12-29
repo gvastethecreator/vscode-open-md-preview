@@ -5,7 +5,7 @@
 
 ## Status
 
-0.1.3 on Marketplace and Open VSX · Priority P1
+0.2.0 · Priority P1
 
 ## Product summary
 

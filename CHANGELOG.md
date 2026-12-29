@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.2.0] - 2026-12-29
 
 - When automatic preview is paused for the session, click the pause indicator in the status bar to resume.
 - Updated the extension icon to match the Color My Workspaces palette.

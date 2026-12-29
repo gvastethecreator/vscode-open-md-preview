@@ -36,7 +36,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
@@ -76,7 +76,7 @@ jobs:
           ref: ${{ needs.prepare.outputs.source }}
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26"
       - uses: actions/download-artifact@v8
         with:
           name: extension-vsix
@@ -102,7 +102,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v8
@@ -133,7 +133,7 @@ jobs:
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "26"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v8

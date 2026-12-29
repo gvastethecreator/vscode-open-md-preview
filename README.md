@@ -4,6 +4,8 @@
 # open.md Preview
 
 **A calm native Markdown preview that opens beside your editor and follows what you write.**
+
+[Try the interactive demo](https://open-md-preview.gvaste.dev/)
 </div>
 
 open.md Preview keeps VS Code's built-in Markdown renderer. Mermaid diagrams, KaTeX math, links, images, preview security, and your existing `markdown.styles` continue to work as VS Code intends.
