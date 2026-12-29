@@ -1,146 +1,112 @@
 name: Release
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       registry:
-        description: Registry to publish after verification
+        description: "Build, publish an approved release, sync its stores, or verify without uploading"
         type: choice
         options:
           - artifact-only
           - github-release
-          - vscode-marketplace
-          - open-vsx
+          - sync-stores
+          - verify-stores
+          - verify-access
         default: artifact-only
 
-permissions:
-  contents: read
-
 concurrency:
-  group: extension-release
+  group: release
   cancel-in-progress: false
 
 jobs:
-  prepare:
-    name: Verify release artifact
+  release:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.meta.outputs.version }}
-      title: ${{ steps.meta.outputs.title }}
-      vsix: ${{ steps.meta.outputs.vsix }}
-      tag: ${{ steps.meta.outputs.tag }}
-      source: ${{ steps.meta.outputs.source }}
-      sha256: ${{ steps.meta.outputs.sha256 }}
+    environment: github-release
+    permissions:
+      actions: read
+      contents: write
+      id-token: write
+    env:
+      RELEASE_MODE: ${{ inputs.registry || 'sync-stores' }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: "26"
-          cache: pnpm
+      - name: Decide whether the release needs a build
+        id: plan
+        run: node scripts/release-artifact.mjs plan
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-      - run: pnpm run check-types
-      - run: pnpm run compile
-      - run: pnpm run vsix
-      - name: Record release metadata
+      - name: Verify the candidate and test its VSIX
+        if: steps.plan.outputs.build == 'true'
+        shell: bash
+        run: |
+          pnpm run quality
+          pnpm run vsix
+          pnpm run inspect:vsix
+          xvfb-run -a pnpm run test:integration
+          pnpm exec playwright install --with-deps chromium
+          pnpm run test:web
+          xvfb-run -a pnpm run test:vsix
+      - name: Record package identity
+        if: steps.plan.outputs.build == 'true' || steps.plan.outputs.reuse == 'true'
         id: meta
         run: node scripts/release-artifact.mjs record
       - uses: actions/upload-artifact@v7
+        if: inputs.registry == 'artifact-only'
         with:
-          name: extension-vsix
+          name: open-md-preview-candidate
           path: |
             *.vsix
             *.vsix.sha256
             release-artifact.json
           if-no-files-found: error
           retention-days: 90
-
-  github-release:
-    name: GitHub Release
-    needs: prepare
-    if: ${{ inputs.registry == 'github-release' }}
-    runs-on: ubuntu-latest
-    environment: github-release
-    permissions:
-      contents: write
-    env:
-      GH_REPO: ${{ github.repository }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      RELEASE_SOURCE: ${{ needs.prepare.outputs.source }}
-      RELEASE_SHA256: ${{ needs.prepare.outputs.sha256 }}
-      RELEASE_VSIX: ${{ needs.prepare.outputs.vsix }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.prepare.outputs.source }}
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "26"
-      - uses: actions/download-artifact@v8
-        with:
-          name: extension-vsix
-      - name: Verify artifact and create GitHub Release
+      - name: Create the approved GitHub release
+        if: inputs.registry == 'github-release' && steps.meta.outcome == 'success'
         run: node scripts/release-artifact.mjs publish-github
-
-  marketplace:
-    name: Publish VS Code Marketplace
-    needs: prepare
-    if: ${{ inputs.registry == 'vscode-marketplace' }}
-    runs-on: ubuntu-latest
-    environment: vscode-marketplace
-    env:
-      GH_REPO: ${{ github.repository }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      RELEASE_SOURCE: ${{ needs.prepare.outputs.source }}
-      RELEASE_SHA256: ${{ needs.prepare.outputs.sha256 }}
-      RELEASE_VSIX: ${{ needs.prepare.outputs.vsix }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.prepare.outputs.source }}
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "26"
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v8
-        with:
-          name: extension-vsix
-      - name: Verify artifact, source and tag
-        run: node scripts/release-artifact.mjs verify-remote
-      - run: pnpm exec vsce publish --packagePath "${{ needs.prepare.outputs.vsix }}"
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_SOURCE: ${{ steps.meta.outputs.source }}
+          RELEASE_SHA256: ${{ steps.meta.outputs.sha256 }}
+          RELEASE_VSIX: ${{ steps.meta.outputs.vsix }}
 
-  open-vsx:
-    name: Publish Open VSX
-    needs: prepare
-    if: ${{ inputs.registry == 'open-vsx' }}
-    runs-on: ubuntu-latest
-    environment: open-vsx
-    env:
-      GH_REPO: ${{ github.repository }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      RELEASE_SOURCE: ${{ needs.prepare.outputs.source }}
-      RELEASE_SHA256: ${{ needs.prepare.outputs.sha256 }}
-      RELEASE_VSIX: ${{ needs.prepare.outputs.vsix }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.prepare.outputs.source }}
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "26"
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v8
-        with:
-          name: extension-vsix
-      - name: Verify artifact, source and tag
-        run: node scripts/release-artifact.mjs verify-remote
-      - run: pnpm exec ovsx publish "${{ needs.prepare.outputs.vsix }}" --pat "$OVSX_PAT"
+      # GITHUB_TOKEN does not trigger a second release event. Both paths use the same public bytes here.
+      - name: Verify the GitHub release and its original tag
+        id: bundle
+        if: env.RELEASE_MODE != 'artifact-only'
+        run: node scripts/release-artifact.mjs download
         env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Check Marketplace
+        id: marketplace
+        if: steps.bundle.outcome == 'success'
+        run: node scripts/check-store.mjs marketplace
+        env:
+          RELEASE_SHA256: ${{ steps.bundle.outputs.sha256 }}
+      - name: Publish a missing Marketplace version
+        if: steps.marketplace.outputs.publish == 'true'
+        run: pnpm exec vsce publish --oidc --skip-duplicate --packagePath "${{ steps.bundle.outputs.package }}"
+
+      # A failed Marketplace upload still fails the job but does not block an independent registry.
+      - name: Check Open VSX
+        id: vsx
+        if: "!cancelled() && steps.bundle.outcome == 'success'"
+        run: node scripts/check-store.mjs open-vsx
+        env:
+          RELEASE_SHA256: ${{ steps.bundle.outputs.sha256 }}
+      - name: Publish a missing Open VSX version
+        if: "!cancelled() && steps.vsx.outcome == 'success' && steps.vsx.outputs.publish == 'true'"
+        run: pnpm exec ovsx publish "${{ steps.bundle.outputs.package }}" --trusted-publishing --skip-duplicate
