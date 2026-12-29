@@ -22,6 +22,7 @@ export class PreviewController implements vscode.Disposable {
   #timer: ReturnType<typeof setTimeout> | undefined;
   #disposed = false;
   #paused = false;
+  readonly #pauseIndicator = vscode.window.createStatusBarItem("openMdPreview.paused", vscode.StatusBarAlignment.Right, 40);
   #openingCancellation: vscode.CancellationTokenSource | undefined;
   #openingSourceKey: string | undefined;
   #openingGeneration: number | undefined;
@@ -33,7 +34,12 @@ export class PreviewController implements vscode.Disposable {
   readonly #tabLayouts = new WeakMap<vscode.Tab, string>();
 
   constructor(_context: vscode.ExtensionContext) {
+    this.#pauseIndicator.name = "open.md Preview";
+    this.#pauseIndicator.text = "$(debug-pause) open.md paused";
+    this.#pauseIndicator.tooltip = "Resume automatic Markdown previews for this session";
+    this.#pauseIndicator.command = "openMdPreview.resumeSession";
     this.#subscriptions.push(
+      this.#pauseIndicator,
       vscode.commands.registerCommand(TOGGLE_AUTO_PREVIEW, () => this.toggleAutoPreview()),
       vscode.commands.registerCommand("openMdPreview.pauseSession", () => this.setPaused(true)),
       vscode.commands.registerCommand("openMdPreview.resumeSession", () => this.setPaused(false)),
@@ -135,6 +141,8 @@ export class PreviewController implements vscode.Disposable {
 
   private setPaused(paused: boolean): void {
     this.#paused = paused;
+    if (paused) this.#pauseIndicator.show();
+    else this.#pauseIndicator.hide();
     this.cancelPending();
     void vscode.commands.executeCommand("setContext", "openMdPreview.sessionPaused", paused);
     if (!paused) this.schedule(vscode.window.activeTextEditor);

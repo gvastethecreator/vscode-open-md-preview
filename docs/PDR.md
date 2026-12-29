@@ -126,6 +126,12 @@ The reading geometry and interaction patterns adapt selected ideas from `open.md
 
 The source, media, and package pass unit, type, dual-bundle, desktop, web, media, VSIX, and clean-profile checks. The hub and product PDR copies remain byte-identical.
 
+## Editor and website
+
+Use spacing, tinted quotations and alternating table rows to separate content. Keep the reading progress bar in the shared Sunset palette and show keyboard focus on both controls. Show a native status bar item only while auto preview is paused for this session. Clicking it resumes automatic preview without changing the saved preference.
+
+The English and Spanish website includes a self-contained demo, a saved language choice and a localized share image. The web demo and extension share the same icon in the Color My Workspaces palette.
+
 ## Accepted PR implementation
 
 Pause Auto Preview for This Session cancels pending openings without changing saved settings or closing existing previews. Resume uses the current source and keeps per-file suppression after manual closure. Generation and cancellation checks prevent stale openings from claiming ownership or emitting late warnings. Focus restoration requires the actual active preview tab; a newer user editor choice wins, and all source selections are kept. Edits, saves, and autosave do not reopen an automatic preview that is already visible for the source. Ownership uses the specific tab/input identity, never only a column and view type. Visual styles remain a separate evaluation.

@@ -21,6 +21,8 @@ open.md Preview keeps VS Code's built-in Markdown renderer. Mermaid diagrams, Ka
 
 Close an automatically opened preview and it stays closed for that file during the current window session. Re-enable automatic preview to clear that suppression for the active file.
 
+When automatic preview is paused for the session, click the pause indicator in the status bar to resume.
+
 ## Setting and command
 
 | Surface | Purpose |

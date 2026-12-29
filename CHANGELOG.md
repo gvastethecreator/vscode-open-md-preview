@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- When automatic preview is paused for the session, click the pause indicator in the status bar to resume.
+- Updated the extension icon to match the Color My Workspaces palette.
+
 ## [0.1.3] - 2026-12-25
 
 - Lowered minimum VS Code compatibility (`engines.vscode` and `@types/vscode`) from `^1.134.0` to `^1.90.0` so open.md Preview installs on older VS Code releases and VS Code-based editors (Cursor, Windsurf, VSCodium).
