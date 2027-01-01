@@ -138,7 +138,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/vscode": "1.90.0",
+    "@types/vscode": "1.150.0",
     "@types/yauzl": "3.4.0",
     "@vscode/test-electron": "4.0.0",
     "@vscode/test-web": "0.0.81",
